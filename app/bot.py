@@ -46,7 +46,8 @@ HELP = (
     f"• {BTN_FOLDER} — current folder and picker\n"
     f"• {BTN_FOLDERS} — folder list with counts\n"
     f"• {BTN_RECENT} — recent saves\n\n"
-    "In a message you can add `folder: travel` or a `#travel` line"
+    "In a message you can add `folder: travel` or a `#travel` line\n\n"
+    "made by KRoT55 · github.com/KRoT55"
 )
 
 
@@ -393,6 +394,7 @@ async def main() -> None:
         sys.exit(1)
     bot = Bot(BOT_TOKEN)
     logger.info("Bot started")
+    logger.info("made by KRoT55 · github.com/KRoT55")
     await dp.start_polling(bot)
 
 
