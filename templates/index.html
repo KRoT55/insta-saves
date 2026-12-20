@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>insta-saves</title>
+  <style>
+    :root {
+      --bg: #14120f;
+      --panel: #1d1a16;
+      --ink: #f3ece2;
+      --muted: #a79b8c;
+      --line: #3a3229;
+      --accent: #e8a45a;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", "Trebuchet MS", sans-serif;
+      background:
+        radial-gradient(1200px 500px at 10% -10%, #2a2118 0%, transparent 55%),
+        radial-gradient(900px 400px at 100% 0%, #243028 0%, transparent 50%),
+        var(--bg);
+      color: var(--ink);
+      min-height: 100vh;
+    }
+    header {
+      padding: 1.5rem 1.25rem 0.75rem;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+    h1 {
+      margin: 0;
+      font-size: clamp(1.6rem, 3vw, 2.2rem);
+      letter-spacing: 0.02em;
+      font-weight: 700;
+    }
+    .sub {
+      color: var(--muted);
+      margin-top: 0.35rem;
+    }
+    .folders {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      max-width: 1200px;
+      margin: 1rem auto 0;
+      padding: 0 1.25rem;
+    }
+    .folders a {
+      text-decoration: none;
+      color: var(--ink);
+      border: 1px solid var(--line);
+      background: color-mix(in srgb, var(--panel) 88%, black);
+      padding: 0.4rem 0.7rem;
+      border-radius: 999px;
+      font-size: 0.92rem;
+    }
+    .folders a.active,
+    .folders a:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    .grid {
+      max-width: 1200px;
+      margin: 1.25rem auto 2rem;
+      padding: 0 1.25rem;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 1rem;
+    }
+    article {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      content-visibility: auto;
+      contain-intrinsic-size: auto 180px;
+    }
+    .meta {
+      padding: 0.85rem 1rem 0.4rem;
+      display: flex;
+      justify-content: space-between;
+      gap: 0.75rem;
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+    .meta a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+    .note {
+      padding: 0 1rem 0.5rem;
+      color: var(--ink);
+      font-size: 0.95rem;
+    }
+    .move {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      padding: 0 1rem 0.85rem;
+    }
+    .move select,
+    .move input,
+    .move button {
+      font: inherit;
+      color: var(--ink);
+      background: #14120f;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 0.35rem 0.55rem;
+    }
+    .move input { min-width: 8rem; flex: 1; }
+    .move button {
+      color: var(--accent);
+      border-color: var(--accent);
+      background: transparent;
+      cursor: pointer;
+    }
+    .pick {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      cursor: pointer;
+    }
+    article.picked { border-color: var(--accent); }
+    .bulk {
+      position: fixed;
+      left: 50%;
+      bottom: 1rem;
+      transform: translateX(-50%);
+      z-index: 3;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.45rem;
+      width: min(920px, calc(100% - 1.5rem));
+      padding: 0.7rem 0.8rem;
+      background: #1d1a16;
+      border: 1px solid var(--accent);
+      border-radius: 14px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+    }
+    .bulk[hidden] { display: none; }
+    .bulk select,
+    .bulk input,
+    .bulk button {
+      font: inherit;
+      color: var(--ink);
+      background: #14120f;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 0.35rem 0.55rem;
+    }
+    .bulk input { min-width: 8rem; flex: 1; }
+    .bulk button {
+      color: var(--accent);
+      border-color: var(--accent);
+      background: transparent;
+      cursor: pointer;
+    }
+    .grid { margin-bottom: 6rem; }
+    .embed blockquote {
+      margin: 0 auto !important;
+      min-width: 0 !important;
+      width: 100% !important;
+      max-width: 100% !important;
+      background: #0f0e0c !important;
+      border: 1px solid var(--line) !important;
+    }
+    .embed { padding: 0 0.5rem 0.75rem; overflow: hidden; }
+    .shot {
+      margin: 0 0.75rem 0.75rem;
+      aspect-ratio: 4 / 5;
+      background: #0f0e0c;
+      border-radius: 10px;
+      overflow: hidden;
+      display: grid;
+      place-items: center;
+    }
+    .shot img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .shot-empty { color: var(--muted); font-size: 0.85rem; }
+    .caption {
+      margin: 0 1rem 0.85rem;
+      color: var(--ink);
+      font-size: 0.92rem;
+      line-height: 1.35;
+      display: -webkit-box;
+      -webkit-line-clamp: 4;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .empty {
+      max-width: 1200px;
+      margin: 2rem auto;
+      padding: 0 1.25rem;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body data-folder="{{ active_folder }}">
+  <header>
+    <h1>insta-saves</h1>
+    <p class="sub">
+      {% if active_folder %}Folder #{{ active_folder }} · {{ total }}{% else %}All saves · {{ total }}{% endif %}
+    </p>
+  </header>
+
+  <nav class="folders">
+    <a href="/{% if active_folder %}?folder={{ active_folder }}{% endif %}" class="{% if view != 'text' %}active{% endif %}">video</a>
+    <a href="/?view=text{% if active_folder %}&folder={{ active_folder }}{% endif %}" class="{% if view == 'text' %}active{% endif %}">text</a>
+  </nav>
+
+  <nav class="folders">
+    <a href="/{% if view == 'text' %}?view=text{% endif %}" class="{% if not active_folder %}active{% endif %}">all</a>
+    {% for name, count in folders %}
+      <a href="/?folder={{ name }}{% if view == 'text' %}&view=text{% endif %}" class="{% if active_folder == name %}active{% endif %}">#{{ name }} · {{ count }}</a>
+    {% endfor %}
+  </nav>
+
+  {% if saves %}
+  <section class="grid">
+    {% for item in saves %}
+    <article data-id="{{ item.id }}">
+      <div class="meta">
+        <label class="pick"><input class="pick-one" type="checkbox" value="{{ item.id }}"> select</label>
+        <span>#{{ item.folder }} · {{ item.created_at[:10] }}</span>
+        <a href="{{ item.url }}" target="_blank" rel="noopener">open</a>
+      </div>
+      {% if item.note %}<div class="note">{{ item.note }}</div>{% endif %}
+      <form class="move" data-id="{{ item.id }}">
+        <select name="folder" aria-label="Folder">
+          <option value="">folder…</option>
+          {% for name, count in folders %}
+            {% if name != item.folder %}
+            <option value="{{ name }}">#{{ name }}</option>
+            {% endif %}
+          {% endfor %}
+        </select>
+        <input name="new_folder" placeholder="or new" autocomplete="off" />
+        <button type="submit">move</button>
+      </form>
+      {% if view == 'text' %}
+      <div class="shot">
+        {% if item.thumb %}
+        <img src="/thumbs/{{ item.thumb }}" alt="">
+        {% else %}
+        <span class="shot-empty">no frame</span>
+        {% endif %}
+      </div>
+      {% if item.caption %}<p class="caption">{{ item.caption }}</p>{% else %}<p class="caption">No caption</p>{% endif %}
+      {% else %}
+      <div class="embed">
+        <blockquote
+          class="instagram-media"
+          data-instgrm-permalink="{{ item.url }}"
+          data-instgrm-version="14"
+          style="max-width:100%; min-width:0; width:100%; margin:0;"
+        >
+          <a href="{{ item.url }}">{{ item.url }}</a>
+        </blockquote>
+      </div>
+      {% endif %}
+    </article>
+    {% endfor %}
+  </section>
+  <div class="bulk" id="bulk" hidden>
+    <button type="button" id="bulk-all">all</button>
+    <span id="bulk-count">0 selected</span>
+    <select id="bulk-folder" aria-label="Folder for selected">
+      <option value="">folder…</option>
+      {% for name, count in folders %}
+      <option value="{{ name }}">#{{ name }}</option>
+      {% endfor %}
+    </select>
+    <input id="bulk-new" placeholder="or new" autocomplete="off" />
+    <button type="button" id="bulk-move">move selected</button>
+  </div>
+  {% else %}
+  <p class="empty">Nothing here yet. Forward an Instagram link to the Telegram bot.</p>
+  {% endif %}
+
+  <script>
+    const boxes = () => [...document.querySelectorAll(".pick-one")];
+    const bulk = document.getElementById("bulk");
+    const refresh = () => {
+      if (!bulk) return;
+      const chosen = boxes().filter((box) => box.checked);
+      bulk.hidden = chosen.length === 0;
+      document.getElementById("bulk-count").textContent = chosen.length + " selected";
+      document.querySelectorAll("article").forEach((article) => {
+        const box = article.querySelector(".pick-one");
+        article.classList.toggle("picked", Boolean(box && box.checked));
+      });
+    };
+    const applyMove = (ids, folderName) => {
+      const active = document.body.dataset.folder || "";
+      ids.forEach((id) => {
+        const article = document.querySelector(`article[data-id="${id}"]`);
+        if (!article) return;
+        if (active && folderName !== active) {
+          article.remove();
+          return;
+        }
+        const span = article.querySelector(".meta span");
+        if (span) {
+          const date = (span.textContent.split("·")[1] || "").trim();
+          span.textContent = `#${folderName} · ${date}`;
+        }
+        const box = article.querySelector(".pick-one");
+        if (box) box.checked = false;
+        article.classList.remove("picked");
+      });
+      refresh();
+    };
+    const moveIds = async (ids, folder, button, label) => {
+      const unique = [...new Set(ids)];
+      if (!folder) {
+        button.textContent = "pick a folder";
+        return;
+      }
+      if (!unique.length) {
+        button.textContent = "pick posts";
+        return;
+      }
+      button.disabled = true;
+      const response = await fetch("/move-many", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ids: unique, folder }),
+      });
+      if (!response.ok) {
+        button.disabled = false;
+        button.textContent = "failed";
+        return;
+      }
+      const data = await response.json();
+      applyMove(unique, data.folder);
+      button.disabled = false;
+      button.textContent = `done: ${data.moved}`;
+      setTimeout(() => { button.textContent = label; }, 1200);
+    };
+    document.querySelectorAll("form.move").forEach((form) => {
+      form.addEventListener("submit", (event) => {
+        event.preventDefault();
+        const button = form.querySelector("button");
+        const folder = form.new_folder.value.trim() || form.folder.value.trim();
+        const ownId = Number(form.dataset.id);
+        const selected = boxes().filter((box) => box.checked).map((box) => Number(box.value));
+        const ids = selected.length ? selected : [ownId];
+        moveIds(ids, folder, button, "move");
+      });
+    });
+    if (bulk) {
+      boxes().forEach((box) => box.addEventListener("change", refresh));
+      document.getElementById("bulk-all").addEventListener("click", () => {
+        const turnOn = boxes().some((box) => !box.checked);
+        boxes().forEach((box) => { box.checked = turnOn; });
+        refresh();
+      });
+      document.getElementById("bulk-move").addEventListener("click", () => {
+        const ids = boxes().filter((box) => box.checked).map((box) => Number(box.value));
+        const folder = document.getElementById("bulk-new").value.trim()
+          || document.getElementById("bulk-folder").value.trim();
+        moveIds(ids, folder, document.getElementById("bulk-move"), "move selected");
+      });
+    }
+  </script>
+  {% if view != 'text' %}
+  <script async src="https://www.instagram.com/embed.js"></script>
+  <script>
+    const spot = window.scrollY;
+    let hold = true;
+    const pin = () => {
+      if (hold && Math.abs(window.scrollY - spot) > 1) window.scrollTo(0, spot);
+    };
+    window.addEventListener("scroll", pin, { passive: true });
+    const release = () => {
+      hold = false;
+      window.removeEventListener("scroll", pin);
+    };
+    window.addEventListener("wheel", release, { passive: true, once: true });
+    window.addEventListener("touchstart", release, { passive: true, once: true });
+    window.addEventListener("keydown", release, { once: true });
+    const blockJump = Element.prototype.scrollIntoView;
+    Element.prototype.scrollIntoView = function () {};
+    window.addEventListener("load", () => {
+      if (window.instgrm && window.instgrm.Embeds) window.instgrm.Embeds.process();
+      pin();
+      setTimeout(() => { Element.prototype.scrollIntoView = blockJump; }, 15000);
+    });
+  </script>
+  {% endif %}
+</body>
+</html>
